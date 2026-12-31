@@ -343,6 +343,16 @@ impl IronBarrel {
             &self.inner.next_file_id,
         )?;
 
+        // Later writes must land in a file whose id is above every merged file.
+        {
+            let mut active = self.inner.active_file.write();
+            let id = allocate_file_id(&self.inner.next_file_id);
+            let fresh = Arc::new(DataFile::create(dir, id)?);
+            let old = std::mem::replace(&mut *active, fresh);
+            let _ = fs::remove_file(old.path());
+            let _ = fs::remove_file(dir.join(hint_file_name(old.file_id())));
+        }
+
         let imm_read = self.inner.immutable_files.read();
         let bytes_after = merged_ids
             .iter()

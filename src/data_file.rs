@@ -338,6 +338,10 @@ impl DataFile {
                 value,
             };
 
+            if record_pos + total_sz_u64 == file_len && record.validate().is_err() {
+                break; // torn last record
+            }
+
             record.validate().map_err(|error| match error {
                 BarrelError::CrcMismatch {
                     expected, actual, ..
