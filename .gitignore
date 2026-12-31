@@ -4,3 +4,4 @@
 perf.data*
 *.svg
 /bench
+/bench-bin
